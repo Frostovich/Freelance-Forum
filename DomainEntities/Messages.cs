@@ -1,0 +1,12 @@
+﻿namespace forum.DomainEntities;
+
+
+public class Messages
+{
+    public int MessageId { get; set; }
+    public int UserId { get; set; }
+    public string message { get; set; }
+    public DateTime CreatedOn { get; set; }
+    public Topic Topic { get; set; }
+    public User User { get; set; }
+}
