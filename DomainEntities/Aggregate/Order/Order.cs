@@ -1,6 +1,8 @@
-﻿namespace forum.DomainEntities;
+﻿namespace forum.DomainEntities.Aggregate.Order;
 using System.Collections.Generic;
 using System.Linq;
+using forum.DomainEntities.Aggregate.Order.OrderValueObjects;
+using forum.DomainEntities.EntityStatus;
 
 public class Order : Entity
 {
@@ -17,11 +19,6 @@ public class Order : Entity
     //private readonly List<Product> _products = new();
     //public IReadOnlyCollection<Product> Products => _products.AsReadOnly();
 
-
-    // ВНИМАНИЕ: User никогда не присваивался ни в одном конструкторе.
-    // Если навигационное свойство реально нужно (например, для EF Include),
-    // сделай его nullable (`User?`), либо удали — у тебя уже есть CustomerId,
-    // и агрегату Order не обязательно знать про весь объект User.
     public User? User { get; private set; }
 
     private readonly List<IDomainEvent> _domainEvents = new();

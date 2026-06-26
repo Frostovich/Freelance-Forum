@@ -1,6 +1,6 @@
 ﻿
 
-namespace forum.DomainEntities;
+namespace forum.DomainEntities.IRepositories.Forum;
 
 public interface IForumRepository
 {

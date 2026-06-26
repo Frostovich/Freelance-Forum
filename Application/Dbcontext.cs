@@ -1,19 +1,21 @@
 ﻿namespace forum.Application;
 using Microsoft.EntityFrameworkCore;
 using forum.DomainEntities;
+using forum.DomainEntities.Aggregate.Order;
+using forum.DomainEntities.Aggregate.Order.OrderValueObjects;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
+using forum.DomainEntities.Aggregate.Product;
 public  class Dbcontext : DbContext
 {
     
     public Dbcontext(DbContextOptions<Dbcontext> options) : base(options)
     {}
     DbSet<OutboxMessage> OutboxMessages { get; set; }
-    DbSet<User> user { get; set; }
-    DbSet<Topic> topics { get; set; }
-    DbSet<Messages> messages { get; set; } 
+    DbSet<User> User { get; set; }
+    DbSet<Topic> Topics { get; set; }
+    DbSet<Messages> Messages { get; set; } 
     public DbSet<Order> Orders { get; set; }
-    private DbSet<OrderItem> orderItems { get; set; }
+    private DbSet<OrderItem> OrderItems { get; set; }
     public DbSet<Product> Products { get; set; }
 
 
@@ -91,7 +93,7 @@ public class ConfigureOrderItem : IEntityTypeConfiguration<OrderItem>
 
         builder.HasOne(o => o.Products)
             .WithMany() 
-            .HasForeignKey(o => o.ProductIdFK) 
+            .HasForeignKey(o => o.OrderId) 
             .OnDelete(DeleteBehavior.Restrict); 
         
         builder.HasIndex("OrderId", nameof(OrderItem.ProductId))

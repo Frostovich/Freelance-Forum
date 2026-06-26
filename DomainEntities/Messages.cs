@@ -3,7 +3,7 @@
 
 public class Messages
 {
-    public int MessageId { get; set; }
+    public Guid MessageId { get; set; }
     public int UserId { get; set; }
     public string message { get; set; }
     public DateTime CreatedOn { get; set; }

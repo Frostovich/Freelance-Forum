@@ -1,6 +1,7 @@
 ﻿using forum.DomainEntities.DomainExceptions;
-
-namespace forum.DomainEntities;
+using forum.DomainEntities.EntityStatus;
+using forum.DomainEntities.Aggregate.Order.OrderValueObjects;
+namespace forum.DomainEntities.Aggregate.Product;
 
 
 
@@ -8,7 +9,6 @@ public class Product : AggregateRoot
 {
 
     public decimal Price { get; private set; }
-    public int PId { get; private set; }
     public string Name { get; private set; }
     public string Description { get; private set; }
 
@@ -21,8 +21,6 @@ public class Product : AggregateRoot
             throw new ArgumentNullException(nameof(name));
         if (string.IsNullOrWhiteSpace(description))
             throw new ArgumentNullException(nameof(description));
-
-
         if (price < 0)
             throw new ArgumentOutOfRangeException(nameof(price));
 

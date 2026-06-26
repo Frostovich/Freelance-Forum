@@ -1,5 +1,7 @@
-﻿namespace forum.Application._Repo;
-using forum.DomainEntities;
+﻿using forum.DomainEntities.Aggregate.Product;
+using forum.DomainEntities.IRepositories.Product;
+
+namespace forum.Application._Repo;
 using forum.Application.ApplicationUnitOfWork;
 public class ProductRepository(Dbcontext dbcontext, UnitOfWork unitoffWork) : IProductRepository
 {

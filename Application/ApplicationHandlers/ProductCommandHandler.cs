@@ -1,5 +1,7 @@
 ﻿using forum.DomainEntities;
+using forum.DomainEntities.IRepositories.Product;
 using Wolverine;
+using forum.DomainEntities.Aggregate.Product;
 namespace forum.Application.ApplicationHandlers;
 
 public class ProductCommandHandler

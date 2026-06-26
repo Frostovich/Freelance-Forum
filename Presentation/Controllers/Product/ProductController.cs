@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using forum.Application.ApplicationHandlers;
-using forum.DomainEntities;
-using forum.Presentation.DTO_s;
+using forum.Presentation.DTO_s.Product;
 using Wolverine;
 
-namespace forum.Presentation.Controllers;
+namespace forum.Presentation.Controllers.Product;
 [ApiController]
 [Route("Products")]
 public class ProductController : ControllerBase

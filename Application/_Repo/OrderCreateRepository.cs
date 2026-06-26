@@ -1,6 +1,8 @@
 ﻿using forum.Application.ApplicationUnitOfWork;
-using forum.DomainEntities;
 
+using forum.DomainEntities.IRepositories.Order;
+using forum.DomainEntities.Aggregate.Order;
+using forum.DomainEntities.Aggregate.Order.OrderValueObjects;
 namespace forum.Application._Repo;
 
 public class OrderCreateRepository : IOrderCreateRepository

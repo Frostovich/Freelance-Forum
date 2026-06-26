@@ -1,4 +1,4 @@
-﻿namespace forum.DomainEntities;
+﻿namespace forum.DomainEntities.EntityStatus;
 
 public enum OrderStatus
 {

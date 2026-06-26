@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-
-namespace forum.Application;
 using forum.DomainEntities;
+using forum.DomainEntities.IRepositories.Forum;
+namespace forum.Application;
+
 
 public class ForumRepository : IForumRepository
 {

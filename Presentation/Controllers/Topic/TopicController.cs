@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using forum.Presentation.DTO_s;
 using forum.Application;
-namespace forum.Presentation.Controllers;
+namespace forum.Presentation.Controllers.Topic;
 [ApiController]
 [Route("api/[controller]")]
 public class TopicController : ControllerBase
