@@ -14,6 +14,7 @@ public class UserRepository : IUserRepository
     {
         _dbContext = dbContext;
         _logger = logger;
+        _unitOfWork = new UnitOfWork(dbContext);
     }
 
     public async Task<bool> UserExistsAsync(Guid userId, CancellationToken ct)

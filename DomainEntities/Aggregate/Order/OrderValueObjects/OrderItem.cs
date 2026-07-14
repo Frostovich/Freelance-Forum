@@ -5,8 +5,9 @@ public class OrderItem : Entity
 
     public Product.Product Products { get; private set; }
 
-    public Guid OrderId { get; private set; }
-    public Guid ProductId { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
+    public Guid FK_id { get; private set; }
+    public Guid ProductId { get; private set; } 
 
 
     public decimal OrderPrice { get; private set; }

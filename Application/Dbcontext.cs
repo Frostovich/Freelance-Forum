@@ -1,102 +1,116 @@
-﻿namespace forum.Application;
+﻿
+using forum.Application.Outbox.OutboxTable;
+
+namespace forum.Application;
 using Microsoft.EntityFrameworkCore;
-using forum.DomainEntities;
-using forum.DomainEntities.Aggregate.Order;
-using forum.DomainEntities.Aggregate.Order.OrderValueObjects;
+using DomainEntities.Aggregate.Topic;
+using DomainEntities.Aggregate.Order;
+using DomainEntities;
+using DomainEntities.Aggregate.Order.OrderValueObjects;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using forum.DomainEntities.Aggregate.Product;
-public  class Dbcontext : DbContext
+using DomainEntities.Aggregate.Product;
+ 
+public class Dbcontext : DbContext
 {
-    
     public Dbcontext(DbContextOptions<Dbcontext> options) : base(options)
-    {}
-    DbSet<OutboxMessage> OutboxMessages { get; set; }
+    {
+    }
+ 
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
     DbSet<User> User { get; set; }
     DbSet<Topic> Topics { get; set; }
-    DbSet<Messages> Messages { get; set; } 
+    DbSet<Messages> Messages { get; set; }
     public DbSet<Order> Orders { get; set; }
     private DbSet<OrderItem> OrderItems { get; set; }
     public DbSet<Product> Products { get; set; }
-
-
+ 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //Relations between entities for our project
+        
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(Dbcontext).Assembly);
+ 
         modelBuilder.Entity<User>()
             .HasKey(u => u.Id);
+ 
         modelBuilder.Entity<Messages>()
             .HasKey(m => m.MessageId);
+ 
         modelBuilder.Entity<Topic>()
             .HasKey(t => t.Topicid);
+ 
         modelBuilder.Entity<User>()
             .HasMany(u => u.Topics)
             .WithOne(t => t.user)
             .HasForeignKey(u => u.UserID)
-            .OnDelete(DeleteBehavior.Cascade); //= ok
-        
+            .OnDelete(DeleteBehavior.Cascade);
+ 
         modelBuilder.Entity<User>()
             .HasMany(u => u.Messages)
             .WithOne(m => m.User)
-            .HasForeignKey(u=>u.UserId)
-            .OnDelete(DeleteBehavior.Cascade); //= ok 
-        
+            .HasForeignKey(u => u.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+ 
         modelBuilder.Entity<Topic>()
             .HasMany(t => t.MessagesOfTopics)
             .WithOne(m => m.Topic)
-            .HasForeignKey(u=>u.UserId)
+            .HasForeignKey(u => u.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+ 
         modelBuilder.Entity<OutboxMessage>()
             .HasKey(o => o.MessageId)
             .HasName("OutboxMessage");
-        
-        
+ 
+        // Конвертация value-объектов юзера
+        modelBuilder.Entity<User>(builder =>
+        {
+            builder.Property(u => u.Email)
+                .HasConversion(
+                    email => email.Value,
+                    str => Email.Create(str))
+                .HasColumnName("Email");
 
+            builder.Property(u => u.Password)
+                .HasConversion(
+                    password => password.UserPassword,
+                    str => Password.Create(str))
+                .HasColumnName("Password-value")
+                .HasColumnName("PasswordHash");
 
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(Dbcontext).Assembly);
+        });
     }
-    
-}
-
-public class OrderConfigure : IEntityTypeConfiguration<Order>
-{
-    public void Configure(EntityTypeBuilder<Order> builder)
+ 
+    public class OrderConfigure : IEntityTypeConfiguration<Order>
     {
-        builder.HasKey(o => o.CustomerId);
-        builder.Property(o => o.CustomerId).ValueGeneratedOnAdd();
-        builder.Metadata.FindNavigation(nameof(Order.OrderItems)).SetPropertyAccessMode(PropertyAccessMode.Field);
-        builder.Metadata.FindNavigation(nameof(Order.User)).SetPropertyAccessMode(PropertyAccessMode.Field);
-        
-        builder.HasOne(o => o.User)
-            .WithMany(u => u.Orders)
-            .HasForeignKey(u=>u.OrderIds)
-            .OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation(o => o.OrderItems)
-            .HasField("_orderItems");
-        //builder.HasMany(o => o.OrderItems)
-            //.WithOne(u=>u.order)
-            
-            //.HasForeignKey(u=>u.ProductIdFK)
-            //.OnDelete(DeleteBehavior.Cascade);
+        public void Configure(EntityTypeBuilder<Order> builder)
+        {
+            // ВНИМАНИЕ: было "HasKey(o => o.CustomerId)" — CustomerId назначался
+            // первичным ключом заказа, хотя это FK к пользователю. PK заказа — Id.
+            builder.HasKey(o => o.Id);
+ 
+            builder.Metadata.FindNavigation(nameof(Order.OrderItems))
+                ?.SetPropertyAccessMode(PropertyAccessMode.Field);
+ 
+            builder.Navigation(o => o.OrderItems)
+                .HasField("_orderItems");
+            builder.HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
-    
-}
-public class ConfigureOrderItem : IEntityTypeConfiguration<OrderItem>
-{
-    public void Configure(EntityTypeBuilder<OrderItem> builder)
+ 
+    public class ConfigureOrderItem : IEntityTypeConfiguration<OrderItem>
     {
-        // Имя таблицы в слоновой бд
-        builder.ToTable("OrderItems");
-
-
-        builder.HasKey(o => o.Id);
-
-
-        builder.HasOne(o => o.Products)
-            .WithMany() 
-            .HasForeignKey(o => o.OrderId) 
-            .OnDelete(DeleteBehavior.Restrict); 
-        
-        builder.HasIndex("OrderId", nameof(OrderItem.ProductId))
-            .HasDatabaseName("IX_OrderItems_OrderId_ProductId");
+        public void Configure(EntityTypeBuilder<OrderItem> builder)
+        {
+            builder.ToTable("OrderItems");
+            builder.HasKey(o => o.Id);
+            // builder.HasOne(o => o.Products)
+            //     .WithMany()
+            //     .HasForeignKey(o => o.FK_id)
+            //     .OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(nameof(OrderItem.ProductId))
+                .HasDatabaseName("IX_OrderItems_ProductId");
+        }
     }
 }

@@ -20,11 +20,7 @@ public class TopicController : ControllerBase
     {
         try
         {
-            if  (topicDto.TopicId == 0)
-            {
-                
-                return BadRequest(404);
-            }
+       
             if(!ModelState.IsValid) return BadRequest(ModelState);
 
             await _repository.GetTopic(topicDto.TopicId, topicDto.TopicTitle);
@@ -39,13 +35,12 @@ public class TopicController : ControllerBase
     }
 
     [HttpDelete("/DeleteTopic")]
-    public async Task<IActionResult> DeleteTopic([FromBody]TopicDto topicDto)
+    public async Task<IActionResult> DeleteTopic([FromBody]TopicDto topicDto, CancellationToken ct)
     {
         try
         {
-            if (topicDto.TopicId == 0) return BadRequest(404);
             if(!ModelState.IsValid) return BadRequest(ModelState);
-            await _repository.DeleteTopic(topicDto.TopicId);
+            await _repository.DeleteTopic(topicDto.TopicId, ct);
         }
         catch (Exception ex)
         {

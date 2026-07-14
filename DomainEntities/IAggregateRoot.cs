@@ -1,7 +1,10 @@
-﻿namespace forum.DomainEntities;
+﻿using forum.DomainEntities.DomainHashService;
+
+namespace forum.DomainEntities;
 using System.Collections.Generic;
 public interface IDomainEvent {}
 public interface IAggregateRoot {}
+public record  UserCreatedEvent(Guid Id, string Username, DateTime createdAt, Email Email, Password Password) :  IDomainEvent;
 public record UpdateProductEvent(Guid Id, string Name, string Description) : IDomainEvent;
 public record CreatedProductEvent(Guid Id, string Name, string Description, decimal Price) : IDomainEvent;
 public record OrderCreatedEvent(Guid OrderId, DateTime CreatedAt, Guid CustomerId) : IDomainEvent;

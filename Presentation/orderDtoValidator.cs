@@ -12,6 +12,6 @@ public class OrderDtoValidator : AbstractValidator<OrderDto>
             .NotNull()
             .WithMessage("CustomerId обязателен.")
             .NotEqual(Guid.Empty)
-            .WithMessage("CustomerId не может быть пустым Guid.");
+            .WithMessage("CustomerId не может быть пустым.");
     }
 }

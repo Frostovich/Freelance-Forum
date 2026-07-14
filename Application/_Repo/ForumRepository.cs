@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using forum.DomainEntities;
+using forum.DomainEntities.Aggregate.Topic;
 using forum.DomainEntities.IRepositories.Forum;
 namespace forum.Application;
 
@@ -33,7 +34,7 @@ public class ForumRepository : IForumRepository
         return topic;
     }
 
-    public async Task<Topic> GetTopic(int topicId, string topicTitle, CancellationToken ct = default)
+    public async Task<Topic> GetTopic(Guid topicId, string topicTitle, CancellationToken ct = default)
     {
         try
         { 
@@ -48,13 +49,13 @@ public class ForumRepository : IForumRepository
         
     }
 
-    public async Task<Topic> UpdateTopic(int id, string title, string description, CancellationToken ct)
+    public async Task<Topic> UpdateTopic(Guid id, string title, string description, CancellationToken ct)
     {
         var topic = new Topic
         {
             TopicTitle = title,
             TopicContent =  description,
-            Topicid = id
+            Topicid = Guid.NewGuid()
         };
         try
         {
@@ -68,13 +69,13 @@ public class ForumRepository : IForumRepository
         }
     }
 
-    public async Task<Topic> DeleteTopic(int topicId, CancellationToken ct = default)
+    public async Task<Topic> DeleteTopic(Guid topicId, CancellationToken ct )
     {
         try
         {
             var topic = new Topic
             {
-                Topicid = topicId
+                Topicid = Guid.NewGuid()
             };
            var delete=  await _context.Set<Topic>().Where(t => t.Topicid == topicId).ExecuteDeleteAsync(ct);
            return topic;

@@ -1,15 +1,13 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Text.Json.Serialization;
 using forum.DomainEntities.Aggregate.Order;
 using forum.DomainEntities.DomainExceptions;
-using forum.DomainEntities.DomainHashService;
-
+using forum.DomainEntities.Aggregate.Topic;
 
 namespace forum.DomainEntities;
 
 
-public class User : Entity
+public class User : AggregateRoot
 {
-    [Required]
     public string Username { get; private set; }
     public ICollection<Topic> Topics { get; private set; }
     public ICollection<Messages>  Messages { get; private set; }
@@ -17,48 +15,82 @@ public class User : Entity
     public Password Password { get; private set; }
     public Email Email { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    private  User(string username, Email email, DateTime createdAt, Password password)
+
+    private User(Guid id, string username, Email email,  Password password) : base(id)
     {
-        if (string.IsNullOrWhiteSpace(username))
-        throw new UsernameException(nameof(username));
         Email = email;
         Password = password;
-        CreatedAt = createdAt;
         Username = username;
     }
+
+    
+    public static User Create(string username, Email email,  Password password)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new UsernameException(nameof(username));
+        }
+
+        var id = Guid.NewGuid();
+        var user = new User(id,  username, email, password);
+        user.RaiseDomainEvent(new UserCreatedEvent(id, username,DateTime.UtcNow,  email, password));
+        return user;
+    }
+
     protected User(){}
 }
 
-public record Password(string UserPassword)
-{
-    public string Hash { get; private  set; }
-    public string UserPassword { get; private set; }
 
-    public Password Create(string CleanPassword, IHashProvider hashProvider)
-    {
-        if (string.IsNullOrWhiteSpace(CleanPassword) || CleanPassword.Length < 0)
-            throw new PasswordNullException(CleanPassword);
-        string hashedPassword = hashProvider.Secure(CleanPassword);
-        return new Password(hashedPassword);
-    }
-    public bool Matches(string rawPassword, IHashProvider hashProvider) 
-    {
-        return hashProvider.Verify(rawPassword, this.Hash);
-    }
+
+public class Password
+{
+    public string UserPassword { get; init; }
     
+    // Исправлено: имя параметра теперь строго совпадает с JSON ключом "userPassword"
+    [JsonConstructor]
+    public Password(string userPassword)
+    {
+        UserPassword = userPassword;
+    }
+
+    public static Password Create(string hash)
+    {
+        if (string.IsNullOrWhiteSpace(hash))
+            throw new PasswordNullException(hash);
+        
+        // Здесь мы используем тот же конструктор, передавая туда хэш
+        return new Password(hash);
+    }
+
+    private Password()
+    {
+        
+    }
 }
 
-public record Email(string EmailAddress)
+
+public record Email
 {
-    public string email { get; private set; }
 
-    public Email Create(string emailAdress)
+    public string Value { get; init; }
+
+    [JsonConstructor]
+    public Email(string value)
     {
-        if (string.IsNullOrWhiteSpace(emailAdress) || emailAdress.Length < 0)
-            throw new EmailNullException(emailAdress);
-        return new Email(emailAdress);
+        Value = value;
     }
-    
-}
 
+    private Email()
+    {
+        
+    }
+    public static Email Create(string emailAddress)
+    {
+
+        if (string.IsNullOrWhiteSpace(emailAddress) || !emailAddress.Contains('@'))
+            throw new EmailNullException(emailAddress);
+
+        return new Email(emailAddress);
+    }
+}
 
